@@ -1,0 +1,5 @@
+[install]
+# Three days, the same quarantine Renovate keeps (.github/renovate.json5): a
+# hijacked release is usually withdrawn by then. Applies to every resolve,
+# transitive packages included, whoever runs it.
+minimumReleaseAge = 259200
