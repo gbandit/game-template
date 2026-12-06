@@ -12,6 +12,6 @@ COPY . .
 RUN bun run build
 
 # This image is only a build artifact for gbandit: put the static frontend
-# bundle in /out, and the platform will publish and serve it via shared nginx.
+# bundle in /out, and the platform will publish and serve it from the edge proxy.
 FROM scratch
 COPY --from=build /app/dist /out
