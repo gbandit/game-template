@@ -10,7 +10,7 @@ tower-http = { version = "0.7", features = ["catch-panic"] }
 # sqlx's compile-time query! checks lock the binary to one database engine.
 # SQLite is what the platform hands a backend that declares `volume.sqlite`;
 # `migrate` is what applies your migrations at boot (see backend/src/main.rs).
-sqlx = { version = "0.9", features = ["runtime-tokio-rustls", "sqlite", "macros", "migrate", "chrono"] }
+sqlx = { version = "0.9", features = ["runtime-tokio", "sqlite", "macros", "migrate", "chrono"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 dotenvy = "0.15"
@@ -19,7 +19,8 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 chrono = { version = "0.4", features = ["serde"] }
 thiserror = "2"
 jsonwebtoken = { version = "12", features = ["rust_crypto"] }
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 
 [profile.dev]
 debug = 0

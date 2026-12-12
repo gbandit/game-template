@@ -35,6 +35,9 @@ async fn main() {
 }
 
 async fn run() -> Result<(), Box<dyn Error + Send + Sync>> {
+    // reqwest uses whatever TLS provider is installed; ring is the one the
+    // rest of the backend's dependencies use too.
+    let _ = rustls::crypto::ring::default_provider().install_default();
     let config = Config::from_env();
     let auth_verifier = AuthVerifier::from_jwks_url(
         config.auth_issuer.clone(),
