@@ -1,44 +1,24 @@
 pub mod auth;
 pub mod config;
-pub mod db;
 pub mod errors;
-pub mod models;
 pub mod routes;
 
 use std::time::Instant;
 
 use axum::Router;
 use axum::body::Body;
-use axum::extract::{FromRef, Request};
+use axum::extract::Request;
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use tower_http::catch_panic::CatchPanicLayer;
-// Uncomment when you add a database.
-// use sqlx::SqlitePool;
 
 use auth::AuthVerifier;
-use config::Config;
 use errors::AppError;
 
 #[derive(Clone)]
 pub struct AppState {
-    // Uncomment when you add a database.
-    // pub pool: SqlitePool,
-    pub config: Config,
     pub auth_verifier: AuthVerifier,
-}
-
-// impl FromRef<AppState> for SqlitePool {
-//     fn from_ref(state: &AppState) -> Self {
-//         state.pool.clone()
-//     }
-// }
-
-impl FromRef<AppState> for Config {
-    fn from_ref(state: &AppState) -> Self {
-        state.config.clone()
-    }
 }
 
 async fn fallback() -> AppError {

@@ -6,6 +6,8 @@ gbandit deploy --message "<what you just changed>" # Only deploys to dev, this i
 ```
 Never build, bundle or run tests in the project locally using commands like `cargo build` or `bun run dev`. All building and deploying is handled remotely by the gbandit platform.
 
+Before adding a database or sign-in, read `gbandit docs deploy` and `gbandit docs auth`.
+
 Other useful CLI commands:
 ```bash
 gbandit logs [frontend|backend]

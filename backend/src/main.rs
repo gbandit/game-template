@@ -1,7 +1,6 @@
-// Uncomment together with the pool in `run` when you add a database.
-// use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
-// use std::str::FromStr;
 use std::error::Error;
+use std::net::{Ipv4Addr, SocketAddr};
+
 use tokio::net::TcpListener;
 
 use replace_with_project::{AppState, app, auth::AuthVerifier, config::Config};
@@ -10,9 +9,9 @@ use replace_with_project::{AppState, app, auth::AuthVerifier, config::Config};
 async fn main() {
     let _ = dotenvy::dotenv();
 
-    // Kubernetes adds an RFC3339 timestamp prefix to every log line via the
-    // platform's `--timestamps` log fetch, so emit lines without our own
-    // timestamp to avoid duplication in the logs viewer.
+    // The platform stores each line with the time the container runtime
+    // wrote it, and `gbandit logs` shows that time, so a timestamp of our own
+    // would only show twice.
     tracing_subscriber::fmt()
         .without_time()
         .with_env_filter(
@@ -40,54 +39,18 @@ async fn run() -> Result<(), Box<dyn Error + Send + Sync>> {
     let _ = rustls::crypto::ring::default_provider().install_default();
     let config = Config::from_env();
     let auth_verifier = AuthVerifier::from_jwks_url(
-        config.auth_issuer.clone(),
-        config.auth_audience.clone(),
-        config.auth_jwks_url.clone(),
+        &config.auth_issuer,
+        &config.auth_audience,
+        config.auth_jwks_url,
         reqwest::Client::new(),
-        config.auth_jwks_refresh_interval,
     )
     .await
-    .map_err(|error| {
-        format!(
-            "failed to initialize auth verifier from {}: {error}",
-            config.auth_jwks_url
-        )
-    })?;
+    .map_err(|error| format!("failed to initialize auth verifier: {error}"))?;
 
-    // Uncomment when you add a database. `journal_mode = WAL` is load-bearing:
-    // the Database tab and the backup sweep read the file while the game is
-    // running. `create_if_missing` makes the very first boot work, before any
-    // migration has created anything.
-    // let pool = SqlitePoolOptions::new()
-    //     .max_connections(5)
-    //     .connect_with(
-    //         SqliteConnectOptions::from_str(&config.database_url)
-    //             .map_err(context("invalid DATABASE_URL"))?
-    //             .create_if_missing(true)
-    //             .journal_mode(SqliteJournalMode::Wal),
-    //     )
-    //     .await
-    //     .map_err(context("failed to connect to database"))?;
-    //
-    // Your code owns your schema. This applies every migration in
-    // backend/migrations that has not run yet, before the server accepts its
-    // first request — so a migration that fails stops the boot and fails the
-    // deploy with its own error.
-    // sqlx::migrate!("./migrations")
-    //     .run(&pool)
-    //     .await
-    //     .map_err(context("failed to apply migrations"))?;
+    let app = app(AppState { auth_verifier });
 
-    let state = AppState {
-        // pool,
-        config: config.clone(),
-        auth_verifier,
-    };
-
-    let app = app(state);
-
-    let addr = config.listen_addr;
-
+    // The `$PORT` the platform injects, which is always 8080.
+    let addr = SocketAddr::from((Ipv4Addr::UNSPECIFIED, 8080));
     tracing::info!("listening on {addr}");
 
     let listener = TcpListener::bind(addr)

@@ -20,7 +20,7 @@ Do not create separate WebSocket endpoints per feature.
 This project uses Bearer JWTs in the `Authorization` header for HTTP. Browsers cannot set custom headers on the `WebSocket` constructor, so the token is passed via the `Sec-WebSocket-Protocol` subprotocol header instead.
 
 Flow:
-1. Frontend opens `new WebSocket(url, ["bearer", token])`. The token is the same one used by the HTTP client (`withBearer` in `frontend/src/lib/http.ts`).
+1. Frontend opens `new WebSocket(url, ["bearer", token])` with `token = await gbandit.getAccessToken()`, the same token `gbandit.fetch` sends on HTTP requests.
 2. Browser sends `Sec-WebSocket-Protocol: bearer, <token>` on the upgrade request.
 3. Backend extracts the token from that header, verifies it with `AppState.auth_verifier` (same JWKS verification as `AuthenticatedUser`), and **must echo back the chosen subprotocol** (`"bearer"`) in the upgrade response — otherwise the browser closes the connection.
 4. On verification failure, reject the upgrade with 401 before accepting.
