@@ -6,11 +6,11 @@ edition = "2024"
 [dependencies]
 axum = { version = "0.8", features = ["ws"] }
 tokio = { version = "1", features = ["full"] }
-tower-http = { version = "0.6", features = ["catch-panic"] }
+tower-http = { version = "0.7", features = ["catch-panic"] }
 # sqlx's compile-time query! checks lock the binary to one database engine.
 # SQLite is what the platform hands a backend that declares `volume.sqlite`;
 # `migrate` is what applies your migrations at boot (see backend/src/main.rs).
-sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "sqlite", "macros", "migrate", "chrono"] }
+sqlx = { version = "0.9", features = ["runtime-tokio-rustls", "sqlite", "macros", "migrate", "chrono"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 dotenvy = "0.15"
@@ -18,8 +18,8 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 chrono = { version = "0.4", features = ["serde"] }
 thiserror = "2"
-jsonwebtoken = { version = "10", features = ["rust_crypto"] }
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-tls"] }
 
 [profile.dev]
 debug = 0
